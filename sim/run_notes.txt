@@ -1,0 +1,70 @@
+Simulation Run Notes
+====================
+
+This document provides instructions for running the FIR filter simulation.
+
+Prerequisites
+-------------
+- Python 3 with numpy and scipy installed
+- SystemVerilog simulator (ModelSim/Questa, Xcelium, VCS, etc.)
+
+Step 1: Generate Test Vectors
+------------------------------
+Run the Python script to design the filter and generate test vectors:
+
+    python3 python/design_and_generate.py
+
+This will create three files in the current directory:
+    - coeffs.mem      (filter coefficients in hex)
+    - x_input.txt     (input test samples in hex)
+    - y_expected.txt  (expected output samples in hex)
+
+Note: The SystemVerilog testbench uses $readmemh to read these files.
+Make sure the paths in the testbench match where these files are located.
+By default, the testbench expects them in the simulation directory.
+
+Step 2: Compile SystemVerilog Files
+------------------------------------
+Compile the RTL and testbench files. Example commands:
+
+For ModelSim/Questa:
+    vlog -sv rtl/fir_filter.sv tb/tb_fir_filter.sv
+
+For Xcelium:
+    xmvlog -sv rtl/fir_filter.sv tb/tb_fir_filter.sv
+
+For VCS:
+    vcs -sverilog rtl/fir_filter.sv tb/tb_fir_filter.sv
+
+Step 3: Run Simulation
+----------------------
+Run the simulation and check the output:
+
+For ModelSim/Questa:
+    vsim -c tb_fir_filter -do "run -all; quit"
+
+For Xcelium:
+    xmsim tb_fir_filter
+
+For VCS:
+    ./simv
+
+Step 4: Check Results
+---------------------
+Look for the following message in the simulation log:
+    "ALL TESTS PASS"
+
+If you see "TEST FAILED", check the mismatch details printed in the log.
+
+File Path Notes
+---------------
+- The testbench uses $readmemh with relative paths: "coeffs.mem", "x_input.txt", "y_expected.txt"
+- These files must be in the current working directory when the simulator runs
+- You may need to copy the generated files to the simulation directory, or adjust paths in the testbench
+
+Troubleshooting
+---------------
+- If you see file read errors, check that the generated files exist and paths are correct
+- If outputs don't match, verify that the Python quantization matches the SystemVerilog implementation
+- The testbench allows 1 LSB tolerance for rounding differences
+
